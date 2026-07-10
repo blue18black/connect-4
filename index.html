@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>ジャケ写 立体四目並べ</title>
+<style>
+  :root{
+    --p1-color:#ff7e1d;
+    --p2-color:#d6006c;
+    --board-blue:#1e56c8;
+    --board-blue-dark:#0f2f78;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0;
+    height:100%;
+    overflow:hidden;
+    background: linear-gradient(180deg,#eef2f9,#dbe3f0);
+    font-family:"Hiragino Sans","Yu Gothic",-apple-system,BlinkMacSystemFont,sans-serif;
+    color:#20263a;
+  }
+  .wrap{
+    max-width:480px;
+    margin:0 auto;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+  }
+  @media (min-width:640px){ .wrap{ max-width:600px; } }
+  @media (min-width:960px){ .wrap{ max-width:720px; } }
+
+  h1{
+    font-size:1.1rem;
+    text-align:center;
+    margin:4px 0 8px;
+    letter-spacing:.02em;
+    flex:none;
+  }
+  .hidden{ display:none !important; }
+  .home-sub{
+    text-align:center;
+    font-size:.76rem;
+    color:#777;
+    margin:0 0 10px;
+    flex:none;
+  }
+  #homeBody{
+    flex:1;
+    min-height:0;
+    display:flex;
+    gap:10px;
+  }
+  .home-player{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    background:#fff;
+    border-radius:14px;
+    padding:12px 10px 12px;
+    box-shadow:0 2px 8px rgba(20,30,60,.08);
+  }
+  .home-player-head{
+    flex:none;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .home-player-name{
+    flex:1;
+    min-width:0;
+    padding:7px 2px;
+    font-size:.92rem;
+    font-weight:700;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .home-player-head input[type=color]{
+    width:34px;height:30px;border:none;border-radius:7px;padding:0;background:none;flex:0 0 auto;
+  }
+  .home-jacket-scroll{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    padding-right:2px;
+  }
+
+  /* ---------- group picker ---------- */
+  .group-picker{
+    flex:none;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:6px;
+    margin-bottom:10px;
+  }
+  @media (min-width:640px){
+    .group-picker{ grid-template-columns:repeat(4,1fr); }
+  }
+  .group-chip{
+    position:relative;
+    height:44px;
+    border-radius:10px;
+    background-size:cover;
+    background-position:center;
+    background-color:#ccc;
+    cursor:pointer;
+    overflow:hidden;
+    border:2px solid transparent;
+    filter:grayscale(.7) brightness(.65);
+    transition:filter .15s, border-color .15s;
+  }
+  .group-chip span{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    font-size:.6rem;
+    font-weight:700;
+    line-height:1.15;
+    color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.8);
+    background:linear-gradient(0deg, rgba(0,0,0,.5), rgba(0,0,0,.1));
+    padding:2px 4px;
+  }
+  .group-chip.active{
+    filter:none;
+    border-color:var(--gcolor,#20263a);
+    box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--gcolor,#20263a);
+  }
+
+  .home-jacket-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:6px;
+    margin-bottom:2px;
+  }
+  @media (min-width:640px){
+    .home-jacket-grid{ grid-template-columns:repeat(4,1fr); }
+  }
+  @media (min-width:960px){
+    .home-jacket-grid{ grid-template-columns:repeat(5,1fr); }
+  }
+  .home-jacket{
+    cursor:pointer;
+    text-align:center;
+  }
+  .home-jacket-sq{
+    aspect-ratio:1/1;
+    border-radius:10px;
+    position:relative;
+    overflow:hidden;
+    border:3px solid transparent;
+    opacity:.35;
+    filter:grayscale(.6);
+    transition:opacity .15s, filter .15s, border-color .15s;
+  }
+  .home-jacket-sq img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .home-jacket.selected .home-jacket-sq{
+    opacity:1;
+    filter:none;
+    border-color:#20263a;
+    box-shadow:0 0 0 2px #fff, 0 0 0 4px currentColor;
+  }
+  .home-jacket-check{
+    position:absolute;
+    top:3px; right:3px;
+    width:14px; height:14px;
+    border-radius:50%;
+    background:rgba(255,255,255,.9);
+    color:#20263a;
+    font-size:.55rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:900;
+    opacity:0;
+  }
+  .home-jacket.selected .home-jacket-check{ opacity:1; }
+  .home-quickrow{
+    flex:none;
+    display:flex;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .home-quickrow button{
+    flex:1;
+    padding:6px 4px;
+    border:1px solid #ddd;
+    background:#f7f8fb;
+    border-radius:8px;
+    font-size:.68rem;
+    color:#555;
+    cursor:pointer;
+  }
+
+  /* ---------- turn banner ---------- */
+  .turn-banner{
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:8px 14px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:.92rem;
+    color:#fff;
+    margin-bottom:8px;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);
+    transition:background .2s;
+  }
+  .turn-dot{
+    width:14px;height:14px;border-radius:50%;
+    background:#fff;
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.15);
+  }
+
+  /* ---------- discography tray ---------- */
+  .disco-panel{
+    flex:none;
+    background:#fff;
+    border-radius:14px;
+    padding:8px 10px 10px;
+    margin-bottom:8px;
+    box-shadow:0 2px 8px rgba(20,30,60,.08);
+  }
+  .disco-title{
+    font-size:.76rem;
+    color:#666;
+    margin:0 2px 6px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .disco-scroll{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:2px;
+  }
+  .jacket{
+    flex:0 0 auto;
+    width:54px;
+    text-align:center;
+    cursor:pointer;
+  }
+  .jacket-sq{
+    width:54px;height:54px;
+    border-radius:10px;
+    border:3px solid transparent;
+    position:relative;
+    overflow:hidden;
+    background-color:#ccc;
+  }
+  .jacket-sq img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .jacket.selected .jacket-sq{
+    border-color:#1c2233;
+    box-shadow:0 0 0 2px #fff, 0 0 0 4px currentColor;
+  }
+  .jacket-label{
+    font-size:.56rem;
+    color:#888;
+    margin-top:3px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  /* ---------- board ---------- */
+  .board-frame{
+    flex:1;
+    min-height:0;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      linear-gradient(160deg,var(--board-blue),var(--board-blue-dark));
+    border-radius:20px;
+    padding:12px 10px 20px;
+    box-shadow:
+      0 14px 28px rgba(10,20,60,.35),
+      inset 0 2px 5px rgba(255,255,255,.35),
+      inset 0 -6px 10px rgba(0,0,0,.25);
+  }
+  .board-frame::after{
+    content:"";
+    position:absolute;
+    left:14px; right:14px; bottom:6px;
+    height:14px;
+    background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0));
+    border-radius:0 0 12px 12px;
+  }
+  .grid-wrap{
+    position:relative;
+    overflow:hidden;
+    border-radius:10px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+    width:100%;
+    height:100%;
+    position:relative;
+    z-index:2;
+    touch-action:none;
+  }
+  .cell{
+    aspect-ratio:1/1;
+    border-radius:50%;
+    position:relative;
+    background:radial-gradient(circle at 35% 30%, #f4f7fb, #d7deea 70%, #c3ccdd);
+    box-shadow:
+      inset 0 3px 5px rgba(0,0,0,.35),
+      inset 0 -2px 2px rgba(255,255,255,.5);
+    cursor:pointer;
+    overflow:hidden;
+    transition:transform .05s;
+  }
+  .cell:active{ transform:scale(.94); }
+  .cell.col-hover{
+    box-shadow:
+      inset 0 3px 5px rgba(0,0,0,.35),
+      inset 0 -2px 2px rgba(255,255,255,.5),
+      0 0 0 3px var(--hcolor, rgba(255,255,255,.6)),
+      0 0 12px 1px var(--hcolor, rgba(255,255,255,.6));
+  }
+  .disc{
+    position:absolute; inset:8%;
+    border-radius:50%;
+    overflow:hidden;
+    background-color:#ccc;
+    box-shadow:
+      0 0 0 3px var(--pcolor, #fff),
+      inset 0 3px 4px rgba(255,255,255,.45),
+      inset 0 -4px 6px rgba(0,0,0,.35),
+      0 2px 4px rgba(0,0,0,.3);
+  }
+  .disc img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .falling-disc{
+    position:absolute;
+    border-radius:50%;
+    overflow:hidden;
+    background-color:#ccc;
+    box-shadow:
+      0 0 0 3px var(--pcolor, #fff),
+      inset 0 3px 4px rgba(255,255,255,.45),
+      inset 0 -4px 6px rgba(0,0,0,.35),
+      0 5px 10px rgba(0,0,0,.4);
+    z-index:5;
+    pointer-events:none;
+  }
+  .falling-disc img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .line-overlay{
+    position:absolute; inset:0;
+    z-index:3;
+    pointer-events:none;
+  }
+
+  /* ---------- controls ---------- */
+  .controls{
+    flex:none;
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+  }
+  button.action{
+    flex:1;
+    padding:10px 8px;
+    border:none;
+    border-radius:12px;
+    background:#26314f;
+    color:#fff;
+    font-size:.85rem;
+    font-weight:700;
+    cursor:pointer;
+  }
+  button.action.secondary{
+    background:#e4e8f2;
+    color:#26314f;
+  }
+
+  .banner-win{
+    position:fixed; inset:0;
+    background:rgba(15,20,40,.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:50;
+  }
+  .banner-win.hidden{ display:none; }
+  .win-card{
+    background:#fff;
+    border-radius:18px;
+    padding:26px 30px;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,.35);
+    max-width:300px;
+  }
+  .win-card h2{
+    margin:0 0 6px;
+    font-size:1.3rem;
+  }
+  .win-card p{
+    margin:0 0 16px;
+    font-size:.85rem;
+    color:#666;
+  }
+  .win-card button{
+    padding:10px 24px;
+    border:none;
+    border-radius:10px;
+    background:#26314f;
+    color:#fff;
+    font-weight:700;
+    font-size:.9rem;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="homeScreen">
+  <h1>ジャケ写 立体四目並べ</h1>
+  <p class="home-sub">各プレイヤーのグループと、対局で使うジャケ写を選んでください。</p>
+  <div id="homeBody"></div>
+  <div class="controls">
+    <button class="action" id="startBtn">スタート</button>
+  </div>
+</div>
+
+<div class="wrap hidden" id="gameScreen">
+  <div class="turn-banner" id="turnBanner"></div>
+
+  <div class="disco-panel">
+    <div class="disco-title">
+      <span id="discoLabel">次の石を選ぶ</span>
+      <span id="discoGroupName" style="font-weight:700;"></span>
+    </div>
+    <div class="disco-scroll" id="discoScroll"></div>
+  </div>
+
+  <div class="board-frame">
+    <div class="grid-wrap">
+      <div class="grid" id="grid"></div>
+      <svg class="line-overlay" id="lineOverlay"></svg>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="action secondary" id="undoBtn">1手戻す</button>
+    <button class="action secondary" id="rematchBtn">もう一度</button>
+    <button class="action" id="homeBtn">ホームへ</button>
+  </div>
+</div>
+
+<div class="banner-win hidden" id="winBanner">
+  <div class="win-card">
+    <h2 id="winTitle"></h2>
+    <p id="winSub"></p>
+    <button id="winClose">もう一度</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const ROWS = 6, COLS = 7, GAP = 6;
+
+  // ---------- group / jacket library ----------
+  // Titles researched from each group's official discography (album/single release order).
+  const GROUP_LIBRARY = {
+    ebichu:{
+      key:'ebichu', name:'私立恵比寿中学', folder:'img-ebichu', color:'#0A3BC8',
+      files:[
+        ['al_01.jpg','中人'],['al_02.jpg','金八'],['al_03.jpg','穴空'],['al_04.jpg','エビクラシー'],
+        ['al_05.jpg','MUSiC'],['al_06.jpg','playlist'],['al_07.jpg','私立恵比寿中学'],['al_08.jpg','indigo hour'],
+        ['bestal_01.jpg','「中卒」〜エビ中のイケイケベスト〜'],['bestal_02.jpg','「中辛」〜エビ中のワクワクベスト〜'],
+        ['bestal_03.jpg',"FAMIEN'21 L.P."],['bestal_04.jpg','中吉'],
+        ['indbestal_01.jpg','エビ中の絶盤ベスト〜おわらない青春〜'],
+        ['indsin_01.jpg','朝のチャイムがなりました!'],['indsin_02.jpg','えびぞりダイアモンド!!'],
+        ['indsin_03.jpg','チャイム!/どしゃぶりリグレット'],['indsin_04.jpg','ザ・ティッシュ〜とまらない青春〜'],
+        ['indsin_05.jpg','オーマイゴースト?〜わたしが悪霊になっても〜'],['indsin_06.jpg','もっと走れっ!!'],
+        ['kikan_01.jpg','トーキョーズ・ウェイ！'],
+        ['sin_01.jpg','仮契約のシンデレラ'],
+        ['sin_02.jpg','Go!Go!Here We Go!／ロック・リー／大人はわかってくれない'],
+        ['sin_03.jpg','梅'],
+        ['sin_04.jpg','手をつなごう／禁断のカルマ'],
+        ['sin_05.jpg','未確認中学生X'],['sin_06.jpg','バタフライエフェクト'],
+        ['sin_07.jpg','ハイタテキ!'],['sin_08.jpg','夏だぜジョニー'],['sin_09.jpg','スーパーヒーロー'],
+        ['sin_10.jpg','まっすぐ'],['sin_11.jpg','シンガロン・シンガソン'],['sin_12.jpg','でかどんでん'],
+        ['sin_13.jpg','トレンディガール'],['sin_14.jpg','kyo-do?'],['sin_15.jpg','SCHOOL DAYS'],
+        ['sin_16.jpg','えび♡バディLOVE']
+      ]
+    },
+    juice:{
+      key:'juice', name:'Juice=Juice', folder:'img-juice', color:'#7161A8',
+      files:[
+        ['al_01.webp','First Squeeze!'],['al_02.webp','Juice=Juice#2 -¡Una más!-'],['al_03.webp','terzo'],
+        ['bestal_01.webp','Juicetory'],['ep_01.webp','MORE! MORE! EP'],
+        ['indsin_01.webp','私が言う前に抱きしめなきゃね'],['indsin_02.webp','五月雨美女がさ乱れる'],
+        ['indsin_03.webp','天まで登れ!'],
+        ['sin_01.webp','ロマンスの途中/私が言う前に抱きしめなきゃね(MEMORIAL EDIT)/五月雨美女がさ乱れる(MEMORIAL EDIT)'],
+        ['sin_02.webp','イジワルしないで 抱きしめてよ/初めてを経験中'],
+        ['sin_03.webp','裸の裸の裸のKISS/アレコレしたい!'],
+        ['sin_04.webp','ブラックバタフライ/風に吹かれて'],
+        ['sin_05.webp','背伸び/伊達じゃないよ うちの人生は'],
+        ['sin_06.webp','Wonderful World/Ça va ? Ça va ?'],
+        ['sin_07.webp','Next is you!/カラダだけが大人になったんじゃない'],
+        ['sin_08.webp','Dream Road〜心が躍り出してる〜/KEEP ON 上昇志向!!/明日やろうはバカやろう'],
+        ['sin_09.webp','地団駄ダンス/Feel!感じるよ'],
+        ['sin_10.webp','SEXY SEXY/泣いていいよ/Vivid Midnight'],
+        ['sin_11.webp','微炭酸/ポツリと/Good bye & Good luck!'],
+        ['sin_12.webp','「ひとりで生きられそう」って それってねえ、褒めているの?/25歳永遠説'],
+        ['sin_13.webp','ポップミュージック/好きって言ってよ'],
+        ['sin_14.webp','DOWN TOWN/がんばれないよ'],
+        ['sin_15.webp','プラスティック・ラブ/Familia/Future Smile'],
+        ['sin_16.webp','全部賭けてGO!!/イニミニマニモ〜恋のライバル宣言〜'],
+        ['sin_17.webp',"プライド・ブライト/FUNKY FLUSHIN'"],
+        ['sin_18.webp','トウキョウ・ブラー/ナイモノラブ/おあいこ'],
+        ['sin_19.webp','初恋の亡霊/今夜はHearty Party'],
+        ['sin_20.webp','四の五の言わず颯(さっ)と別れてあげた/盛れ!ミ・アモーレ']
+      ]
+    },
+    tokisen:{
+      key:'tokisen', name:'超ときめき♡宣伝部', folder:'img-tokisen', color:'#FF9300',
+      files:[
+        ['al-01.png','ときめき♡宣伝部のどきどき♡クリスマスパーティー vol.2'],['al-02.jpg','ときおとめ'],
+        ['al-03.jpg','ときめきがすべて'],['al-04.jpg','ときめく恋と青春'],['al-05.jpg','ときめきルールブック'],
+        ['al-06.jpg','ときめきえがお'],
+        ['mal-01.jpg','すきすきすきすきすきすきっ!'],['mal-02.jpg','ハートギュッと!'],
+        ['sin-01.jpg','土っキュン♡!!少女'],['sin-02.jpg','季節外れのときめき♡サマー'],['sin-03.jpg','むてきのうた'],
+        ['sin-04.jpg','ガンバ!!'],['sin-05.jpg','どどどどどりーまー'],['sin-06.jpg','DEADHEAT'],
+        ['sin-07.jpg','ときめき♡宣伝部のVICTORY STORY/青春ハートシェイカー'],['sin-08.jpg','恋のシェイプアップ♡'],
+        ['sin-09.gif','トゥモロー最強説!!'],['sin-10.jpg','STAR'],['sin-11.jpg','LOVEイヤイヤ期'],
+        ['sin-12.jpg','かわいいメモリアル'],['sin-13.jpg','最上級にかわいいの!'],
+        ['sin-14.jpg','世界でいちばんアイドル/ひみつのふふふ'],
+        ['sin-15.jpg','ハニートリガー（坂井仁香）'],['sin-16.jpeg','Twinkle Start'],
+        ['sin-17.jpg','ハートな胸の内♡/超最強'],['sin-18.jpg','どりーむじゃんぼ!']
+      ]
+    },
+    tsubaki:{
+      key:'tsubaki', name:'つばきファクトリー', folder:'img-tsubaki', color:'#EE89B5',
+      files:[
+        ['al_01.webp','first bloom'],['al_02.webp','2nd STEP'],['al_03.webp','3rd -Moment-'],
+        ['indsin_01.webp','青春まんまんなか!'],['indsin_02.webp','気高く咲き誇れ!'],
+        ['indsin_03.webp','独り占め/私がオバさんになっても'],
+        ['sin_01.webp','初恋サンライズ/Just Try!/うるわしのカメリア'],
+        ['sin_02.webp','就活センセーション/笑って/ハナモヨウ'],
+        ['sin_03.webp','低温火傷/春恋歌/I Need You 〜夜空の観覧車〜'],
+        ['sin_04.webp','デートの日は二度くらいシャワーして出かけたい/純情cm/今夜だけ浮かれたかった'],
+        ['sin_05.webp','三回目のデート神話/ふわり、恋時計'],
+        ['sin_06.webp','意識高い乙女のジレンマ/抱きしめられてみたい'],
+        ['sin_07.webp','断捨ISM/イマナンジ？'],
+        ['sin_08.webp','涙のヒロイン降板劇/ガラクタDIAMOND/約束・連絡・記念日'],
+        ['sin_09.webp','アドレナリン・ダメ/弱さじゃないよ、恋は/アイドル天職音頭'],
+        ['sin_10.webp','間違いじゃない 泣いたりしない/スキップ・スキップ・スキップ/君と僕の絆 feat.KIKI'],
+        ['sin_11.webp',"勇気 It's my Life！/妄想だけならフリーダム/でも…いいよ"],
+        ['sin_12.webp','ベイビースパイダー/青春エクサバイト/鼓動OK？'],
+        ['sin_13.webp','My Days for You/悲しみがとまらない'],
+        ['sin_14.webp','FireWorks/まっぴらだってば！']
+      ]
+    }
+  };
+  const GROUP_ORDER = ['ebichu','juice','tokisen','tsubaki'];
+
+  function groupDiscography(groupKey){
+    const g = GROUP_LIBRARY[groupKey];
+    return g.files.map(([f, title]) => ({ file:`${g.folder}/${f}`, title }));
+  }
+
+  const defaultPlayers = [
+    { name:"超ときめき♡宣伝部", color:GROUP_LIBRARY.tokisen.color, group:"tokisen" },
+    { name:"つばきファクトリー", color:GROUP_LIBRARY.tsubaki.color, group:"tsubaki" }
+  ];
+  defaultPlayers.forEach(p => { p.discography = groupDiscography(p.group); });
+
+  let players = JSON.parse(JSON.stringify(defaultPlayers));
+  let selection = players.map(p => p.discography.map(() => true));
+  let board, current, selectedDisco, gameOver, history, dropping, currentWinLine, pressColumn;
+
+  function shadeColor(hex, percent){
+    let f = parseInt(hex.slice(1),16);
+    let t = percent < 0 ? 0 : 255;
+    let p = Math.abs(percent)/100;
+    let R = f>>16, G = (f>>8)&0x00FF, B = f&0x0000FF;
+    const nr = Math.round((t-R)*p)+R;
+    const ng = Math.round((t-G)*p)+G;
+    const nb = Math.round((t-B)*p)+B;
+    return "#" + (0x1000000 + nr*0x10000 + ng*0x100 + nb).toString(16).slice(1);
+  }
+
+  function newGame(){
+    board = Array.from({length:ROWS}, () => Array(COLS).fill(null));
+    current = 0;
+    selectedDisco = [0, 0];
+    gameOver = false;
+    dropping = false;
+    pressColumn = null;
+    history = [];
+    currentWinLine = null;
+    document.getElementById('winBanner').classList.add('hidden');
+    renderAll();
+  }
+
+  function renderTurnBanner(){
+    const p = players[current];
+    const el = document.getElementById('turnBanner');
+    el.style.background = p.color;
+    el.innerHTML = `<span class="turn-dot"></span> ${p.name} の番です`;
+  }
+
+  function activePool(pIndex){
+    const p = players[pIndex];
+    const pool = (p.pool && p.pool.length) ? p.pool : p.discography;
+    return pool;
+  }
+
+  function renderDiscoPanel(){
+    const p = players[current];
+    document.getElementById('discoGroupName').textContent = p.name;
+    document.getElementById('discoGroupName').style.color = p.color;
+    const scroll = document.getElementById('discoScroll');
+    scroll.innerHTML = "";
+    const pool = activePool(current);
+    pool.forEach((item, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'jacket' + (selectedDisco[current] === idx ? ' selected' : '');
+      wrap.style.color = p.color;
+      wrap.title = item.title;
+      const sq = document.createElement('div');
+      sq.className = 'jacket-sq';
+      sq.innerHTML = `<img src="${item.file}" alt="${item.title}" loading="lazy" draggable="false">`;
+      const label = document.createElement('div');
+      label.className = 'jacket-label';
+      label.textContent = item.title;
+      wrap.appendChild(sq);
+      wrap.appendChild(label);
+      wrap.onclick = () => { selectedDisco[current] = idx; renderDiscoPanel(); };
+      scroll.appendChild(wrap);
+    });
+  }
+
+  function renderBoard(){
+    const grid = document.getElementById('grid');
+    grid.innerHTML = "";
+    for(let r=0;r<ROWS;r++){
+      for(let c=0;c<COLS;c++){
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.dataset.row = r;
+        cell.dataset.col = c;
+        const val = board[r][c];
+        if(val){
+          const disc = document.createElement('div');
+          disc.className = 'disc';
+          disc.style.setProperty('--pcolor', players[val.player].color);
+          disc.innerHTML = `<img src="${val.file}" alt="${val.title}" loading="lazy" draggable="false">`;
+          cell.appendChild(disc);
+        }
+        grid.appendChild(cell);
+      }
+    }
+  }
+
+  function setColumnHighlight(col){
+    clearColumnHighlight();
+    if(col === null || gameOver || dropping) return;
+    const color = players[current].color;
+    document.querySelectorAll(`.cell[data-col="${col}"]`).forEach(el=>{
+      el.style.setProperty('--hcolor', color);
+      el.classList.add('col-hover');
+    });
+  }
+
+  function clearColumnHighlight(){
+    document.querySelectorAll('.cell.col-hover').forEach(el=>{
+      el.classList.remove('col-hover');
+    });
+  }
+
+  function columnFromClientX(clientX){
+    const grid = document.getElementById('grid');
+    const rect = grid.getBoundingClientRect();
+    const ratio = (clientX - rect.left) / rect.width;
+    const col = Math.floor(ratio * COLS);
+    return Math.max(0, Math.min(COLS - 1, col));
+  }
+
+  function setupPointerInteraction(){
+    const grid = document.getElementById('grid');
+
+    grid.addEventListener('pointerdown', (e) => {
+      if(gameOver || dropping) return;
+      const col = columnFromClientX(e.clientX);
+      pressColumn = col;
+      setColumnHighlight(col);
+      try{ grid.setPointerCapture(e.pointerId); }catch(err){}
+    });
+
+    grid.addEventListener('pointermove', (e) => {
+      if(pressColumn === null) return;
+      const col = columnFromClientX(e.clientX);
+      if(col !== pressColumn){
+        pressColumn = col;
+        setColumnHighlight(col);
+      }
+    });
+
+    const release = (e) => {
+      if(pressColumn === null) return;
+      const col = pressColumn;
+      pressColumn = null;
+      clearColumnHighlight();
+      handleDrop(col);
+    };
+    grid.addEventListener('pointerup', release);
+
+    grid.addEventListener('pointercancel', () => {
+      pressColumn = null;
+      clearColumnHighlight();
+    });
+
+    grid.addEventListener('pointerleave', () => {
+      if(pressColumn === null){
+        clearColumnHighlight();
+      }
+    });
+  }
+
+  function lowestEmptyRow(col){
+    for(let r=ROWS-1;r>=0;r--){
+      if(!board[r][col]) return r;
+    }
+    return -1;
+  }
+
+  function handleDrop(col){
+    if(gameOver || dropping) return;
+    const row = lowestEmptyRow(col);
+    if(row === -1) return;
+    const p = current;
+    const pool = activePool(p);
+    const item = pool[selectedDisco[p]] || pool[0];
+    if(!item) return;
+
+    dropping = true;
+    playFallAnimation(row, col, p, item, () => {
+      board[row][col] = {player:p, file:item.file, title:item.title};
+      history.push({row, col});
+      renderBoard();
+      dropping = false;
+
+      const winLine = checkWin(row, col, p);
+      if(winLine){
+        gameOver = true;
+        currentWinLine = winLine;
+        drawLine(winLine, players[p].color, true);
+        showWinBanner(p);
+        return;
+      }
+      if(isBoardFull()){
+        gameOver = true;
+        showDrawBanner();
+        return;
+      }
+      current = 1 - current;
+      renderTurnBanner();
+      renderDiscoPanel();
+      drawReachLines();
+    });
+  }
+
+  function playFallAnimation(row, col, player, item, callback){
+    const gridWrap = document.querySelector('.grid-wrap');
+    const targetCell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+    if(!gridWrap || !targetCell){ callback(); return; }
+
+    const wrapRect = gridWrap.getBoundingClientRect();
+    const cellRect = targetCell.getBoundingClientRect();
+    const gapPx = GAP;
+    const insetRatio = 0.08; // matches .disc { inset: 8% }
+    const discSize = cellRect.width * (1 - insetRatio * 2);
+    const left = (cellRect.left - wrapRect.left) + cellRect.width * insetRatio;
+    const targetTop = (cellRect.top - wrapRect.top) + cellRect.height * insetRatio;
+    const startTop = targetTop - (row + 1) * (cellRect.height + gapPx);
+
+    const el = document.createElement('div');
+    el.className = 'falling-disc';
+    el.style.left = left + 'px';
+    el.style.top = startTop + 'px';
+    el.style.width = discSize + 'px';
+    el.style.height = discSize + 'px';
+    el.style.setProperty('--pcolor', players[player].color);
+    el.innerHTML = `<img src="${item.file}" alt="${item.title}" draggable="false">`;
+    gridWrap.appendChild(el);
+
+    const dist = targetTop - startTop;
+    const duration = Math.min(950, 320 + row * 70);
+
+    const anim = el.animate([
+      { transform:'translateY(0px)', offset:0 },
+      { transform:`translateY(${dist}px)`, offset:0.78 },
+      { transform:`translateY(${dist - discSize*0.1}px)`, offset:0.88 },
+      { transform:`translateY(${dist}px)`, offset:1 }
+    ], {
+      duration,
+      easing:'cubic-bezier(.4,0,.15,1)',
+      fill:'forwards'
+    });
+
+    anim.onfinish = () => {
+      el.remove();
+      callback();
+    };
+  }
+
+  function isBoardFull(){
+    return board[0].every(cell => cell !== null);
+  }
+
+  function countDir(r,c,dr,dc,player){
+    let count = 0;
+    let rr = r+dr, cc = c+dc;
+    while(rr>=0 && rr<ROWS && cc>=0 && cc<COLS && board[rr][cc] && board[rr][cc].player===player){
+      count++; rr+=dr; cc+=dc;
+    }
+    return count;
+  }
+
+  const DIRS = [[0,1],[1,0],[1,1],[1,-1]];
+
+  function checkWin(r,c,player){
+    for(const [dr,dc] of DIRS){
+      const total = 1 + countDir(r,c,dr,dc,player) + countDir(r,c,-dr,-dc,player);
+      if(total >= 4){
+        let cells = [[r,c]];
+        let rr=r+dr, cc=c+dc;
+        while(rr>=0 && rr<ROWS && cc>=0 && cc<COLS && board[rr][cc] && board[rr][cc].player===player){
+          cells.push([rr,cc]); rr+=dr; cc+=dc;
+        }
+        rr=r-dr; cc=c-dc;
+        while(rr>=0 && rr<ROWS && cc>=0 && cc<COLS && board[rr][cc] && board[rr][cc].player===player){
+          cells.push([rr,cc]); rr-=dr; cc-=dc;
+        }
+        if(cells.length>=4) return {cells, color: players[player].color};
+      }
+    }
+    return null;
+  }
+
+  function findReaches(){
+    const reaches = [];
+    for(let c=0;c<COLS;c++){
+      const r = lowestEmptyRow(c);
+      if(r === -1) continue;
+      for(let player=0; player<2; player++){
+        for(const [dr,dc] of DIRS){
+          const forward = countDir(r,c,dr,dc,player);
+          const backward = countDir(r,c,-dr,-dc,player);
+          if(forward + backward >= 3){
+            let cells = [[r,c]];
+            let rr=r+dr, cc=c+dc;
+            while(rr>=0 && rr<ROWS && cc>=0 && cc<COLS && board[rr][cc] && board[rr][cc].player===player){
+              cells.push([rr,cc]); rr+=dr; cc+=dc;
+            }
+            rr=r-dr; cc=c-dc;
+            while(rr>=0 && rr<ROWS && cc>=0 && cc<COLS && board[rr][cc] && board[rr][cc].player===player){
+              cells.push([rr,cc]); rr-=dr; cc-=dc;
+            }
+            if(cells.length>=4){
+              reaches.push({cells: cells.slice(0,4), color: players[player].color});
+            }
+          }
+        }
+      }
+    }
+    return reaches;
+  }
+
+  function cellCenter(r,c){
+    const el = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+    const gridEl = document.getElementById('grid');
+    const gridRect = gridEl.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width/2 - gridRect.left,
+      y: rect.top + rect.height/2 - gridRect.top
+    };
+  }
+
+  function clearLines(){
+    const svg = document.getElementById('lineOverlay');
+    svg.innerHTML = "";
+  }
+
+  function setupSvgSize(){
+    const gridEl = document.getElementById('grid');
+    const svg = document.getElementById('lineOverlay');
+    const rect = gridEl.getBoundingClientRect();
+    svg.setAttribute('width', rect.width);
+    svg.setAttribute('height', rect.height);
+    svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+  }
+
+  function drawLine(lineInfo, color, solid){
+    setupSvgSize();
+    const svg = document.getElementById('lineOverlay');
+    const cells = lineInfo.cells;
+    const first = cellCenter(cells[0][0], cells[0][1]);
+    const last = cellCenter(cells[cells.length-1][0], cells[cells.length-1][1]);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', first.x);
+    line.setAttribute('y1', first.y);
+    line.setAttribute('x2', last.x);
+    line.setAttribute('y2', last.y);
+    line.setAttribute('stroke', color);
+    line.setAttribute('stroke-width', solid ? 7 : 5);
+    line.setAttribute('stroke-linecap','round');
+    if(!solid){
+      line.setAttribute('stroke-dasharray','10 8');
+      line.style.animation = 'dashmove 0.6s linear infinite';
+    }
+    line.style.filter = `drop-shadow(0 0 4px ${color})`;
+    svg.appendChild(line);
+  }
+
+  function drawReachLines(){
+    clearLines();
+    if(gameOver) return;
+    const reaches = findReaches();
+    reaches.slice(0,4).forEach(r => drawLine(r, r.color, false));
+  }
+
+  const styleTag = document.createElement('style');
+  styleTag.textContent = `@keyframes dashmove{ to{ stroke-dashoffset:-18; } }`;
+  document.head.appendChild(styleTag);
+
+  function showWinBanner(player){
+    const p = players[player];
+    document.getElementById('winTitle').textContent = `${p.name} の勝ち!`;
+    document.getElementById('winTitle').style.color = p.color;
+    document.getElementById('winSub').textContent = "4つ並びました";
+    document.getElementById('winBanner').classList.remove('hidden');
+  }
+  function showDrawBanner(){
+    document.getElementById('winTitle').textContent = "引き分け";
+    document.getElementById('winTitle').style.color = "#555";
+    document.getElementById('winSub').textContent = "盤面が埋まりました";
+    document.getElementById('winBanner').classList.remove('hidden');
+  }
+
+  function undo(){
+    if(gameOver || dropping || history.length===0) return;
+    const last = history.pop();
+    board[last.row][last.col] = null;
+    current = 1 - current;
+    renderAll();
+  }
+
+  // ---------- board sizing (keeps everything on-screen, no page scroll) ----------
+  function sizeBoard(){
+    const frame = document.querySelector('.board-frame');
+    const wrap = document.querySelector('.grid-wrap');
+    if(!frame || !wrap) return;
+    if(document.getElementById('gameScreen').classList.contains('hidden')) return;
+
+    const cs = getComputedStyle(frame);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const availW = frame.clientWidth - padX;
+    const availH = frame.clientHeight - padY;
+
+    const cellW = (availW - GAP*(COLS-1)) / COLS;
+    const cellH = (availH - GAP*(ROWS-1)) / ROWS;
+    let cell = Math.floor(Math.min(cellW, cellH));
+    cell = Math.max(20, Math.min(cell, 74));
+
+    const gridW = cell*COLS + GAP*(COLS-1);
+    const gridH = cell*ROWS + GAP*(ROWS-1);
+    wrap.style.width = gridW + 'px';
+    wrap.style.height = gridH + 'px';
+
+    requestAnimationFrame(() => {
+      clearLines();
+      if(gameOver){
+        if(currentWinLine) drawLine(currentWinLine, currentWinLine.color, true);
+      } else {
+        drawReachLines();
+      }
+    });
+  }
+
+  function renderAll(){
+    renderTurnBanner();
+    renderDiscoPanel();
+    renderBoard();
+    requestAnimationFrame(sizeBoard);
+  }
+
+  window.addEventListener('resize', sizeBoard);
+  window.addEventListener('orientationchange', () => setTimeout(sizeBoard, 60));
+
+  document.getElementById('undoBtn').onclick = undo;
+  document.getElementById('winClose').onclick = () => { newGame(); };
+  document.getElementById('rematchBtn').onclick = () => { newGame(); };
+  document.getElementById('homeBtn').onclick = () => { showHome(); };
+
+  // ---------- screens ----------
+  function showHome(){
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('homeScreen').classList.remove('hidden');
+    document.getElementById('winBanner').classList.add('hidden');
+    renderHomeScreen();
+  }
+  function showGame(){
+    document.getElementById('homeScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.remove('hidden');
+    requestAnimationFrame(sizeBoard);
+  }
+
+  // ---------- home screen ----------
+  function ensureSelectionSize(){
+    players.forEach((p, idx) => {
+      if(!selection[idx] || selection[idx].length !== p.discography.length){
+        selection[idx] = p.discography.map(() => true);
+      }
+    });
+  }
+
+  function renderHomeScreen(){
+    ensureSelectionSize();
+    const body = document.getElementById('homeBody');
+    body.innerHTML = "";
+    players.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = 'home-player';
+
+      const head = document.createElement('div');
+      head.className = 'home-player-head';
+      head.innerHTML = `
+        <input type="color" id="hcolor-${idx}" value="${p.color}">
+        <div class="home-player-name" id="hname-${idx}" style="color:${p.color}">${p.name}</div>
+      `;
+      card.appendChild(head);
+
+      const groupPicker = document.createElement('div');
+      groupPicker.className = 'group-picker';
+      GROUP_ORDER.forEach(gKey => {
+        const g = GROUP_LIBRARY[gKey];
+        const chip = document.createElement('div');
+        chip.className = 'group-chip' + (p.group === gKey ? ' active' : '');
+        chip.style.setProperty('--gcolor', g.color);
+        chip.style.backgroundImage = `url(${g.folder}/${g.files[0][0]})`;
+        chip.innerHTML = `<span>${g.name}</span>`;
+        chip.onclick = () => {
+          if(players[idx].group === gKey) return;
+          players[idx].group = gKey;
+          players[idx].name = g.name;
+          players[idx].discography = groupDiscography(gKey);
+          selection[idx] = players[idx].discography.map(() => true);
+          renderHomeScreen();
+        };
+        groupPicker.appendChild(chip);
+      });
+      card.appendChild(groupPicker);
+
+      const quick = document.createElement('div');
+      quick.className = 'home-quickrow';
+      const selAllBtn = document.createElement('button');
+      selAllBtn.textContent = '全選択';
+      const selNoneBtn = document.createElement('button');
+      selNoneBtn.textContent = '全解除';
+      quick.appendChild(selAllBtn);
+      quick.appendChild(selNoneBtn);
+      card.appendChild(quick);
+
+      const jscroll = document.createElement('div');
+      jscroll.className = 'home-jacket-scroll';
+      const jgrid = document.createElement('div');
+      jgrid.className = 'home-jacket-grid';
+      jscroll.appendChild(jgrid);
+      card.appendChild(jscroll);
+
+      function renderJackets(){
+        jgrid.innerHTML = "";
+        p.discography.forEach((item, jIdx) => {
+          const jw = document.createElement('div');
+          jw.className = 'home-jacket' + (selection[idx][jIdx] ? ' selected' : '');
+          jw.style.color = p.color;
+          jw.title = item.title;
+          const sq = document.createElement('div');
+          sq.className = 'home-jacket-sq';
+          sq.innerHTML = `<img src="${item.file}" alt="${item.title}" loading="lazy" draggable="false">`;
+          const check = document.createElement('div');
+          check.className = 'home-jacket-check';
+          check.textContent = '✓';
+          sq.appendChild(check);
+          jw.appendChild(sq);
+          jw.onclick = () => {
+            selection[idx][jIdx] = !selection[idx][jIdx];
+            renderJackets();
+          };
+          jgrid.appendChild(jw);
+        });
+      }
+      renderJackets();
+
+      selAllBtn.onclick = () => { selection[idx] = p.discography.map(()=>true); renderJackets(); };
+      selNoneBtn.onclick = () => { selection[idx] = p.discography.map(()=>false); renderJackets(); };
+
+      const nameLabel = head.querySelector(`#hname-${idx}`);
+      head.querySelector(`#hcolor-${idx}`).addEventListener('input', e => {
+        players[idx].color = e.target.value;
+        nameLabel.style.color = p.color;
+        renderJackets();
+      });
+
+      body.appendChild(card);
+    });
+  }
+
+  document.getElementById('startBtn').onclick = () => {
+    players.forEach((p, idx) => {
+      const pool = p.discography.filter((t, i) => selection[idx][i]);
+      p.pool = pool.length ? pool : p.discography.slice();
+    });
+    showGame();
+    newGame();
+  };
+
+  setupPointerInteraction();
+  showHome();
+})();
+</script>
+</body>
+</html>
