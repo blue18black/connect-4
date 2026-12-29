@@ -15,10 +15,10 @@
 <style>
 #frame{flex:1;min-height:0;min-width:0;position:relative}#frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline:none}
 @media(max-height:480px){.bar.bt{position:absolute;left:12px;bottom:10px;flex-direction:column;width:120px;align-items:stretch}#frame{margin:0 132px}}
-</style>
+h1 img{display:block;margin:auto;width:auto;height:auto;max-width:min(100%,400px);max-height:21vh}</style>
 </head>
 <body>
-<div class="scr" id="home"><div class="card two"><h1><small>ジャケ写</small>立体四目</h1><div class="vs"><button data-p="0" style="--c:var(--a)"><i></i><b></b></button><em>VS</em><button data-p="1" style="--c:var(--b)"><i></i><b></b></button></div><div class="jg" id="grid"></div><div class="seg" id="who"><button data-v="0">2人</button><button data-v="1">CPU 弱</button><button data-v="2">CPU 中</button><button data-v="3">CPU 強</button></div><button class="go" id="go">はじめる</button></div></div>
+<div class="scr" id="home"><div class="card two"><h1><img src="images/logo.webp" width="1000" height="337" alt="ジャケ写立体四目"></h1><div class="vs"><button data-p="0" style="--c:var(--a)"><i></i><b></b></button><em>VS</em><button data-p="1" style="--c:var(--b)"><i></i><b></b></button></div><div class="jg" id="grid"></div><div class="seg" id="who"><button data-v="0">2人</button><button data-v="1">CPU 弱</button><button data-v="2">CPU 中</button><button data-v="3">CPU 強</button></div><button class="go" id="go">はじめる</button></div></div>
 <div class="scr" id="game" hidden><div class="bar"><div class="pl" id="p0" style="--c:var(--a)"><i></i><span></span></div><div class="pl" id="p1" style="--c:var(--b)"><i></i><span></span></div></div><div id="frame"></div><div class="bar bt row"><button class="sub" id="undo">1手もどす</button><button class="sub" id="cam">ななめから見る</button><button class="sub" id="back">やめる</button></div></div>
 <div id="msg" role="status"><span></span></div><div id="end" hidden style="place-items:end center;background:none;pointer-events:none"><div class="card" style="pointer-events:auto"><h1 id="et"></h1><div class="row"><button class="go" id="again">もう一度</button><button class="sub" id="toh" style="flex:0 1 auto">えらびなおす</button></div></div></div>
 <script src="jk/tokisen.js"></script><script src="jk/ui.js"></script>
